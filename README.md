@@ -1,14 +1,107 @@
-# Comparative Pan-Genome Analysis of *Mycobacterium tuberculosis*
+# TB Pan-Genome Analysis and CRISPR-Cas9 Guide RNA Design
 
-B.Sc. (Hons) Bioinformatics dissertation project  
-Manthan Gaikwad | MGM University
+Computational pan-genome analysis of *Mycobacterium tuberculosis* complex (MTBC) genomes, followed by CRISPR-Cas9 guide RNA design for the conserved drug-target gene **rpoB**.
 
-## Research question
+This is the code and workflow behind our B.Sc. (Hons) Bioinformatics dissertation at the Institute of Biosciences & Technology (IBT), MGM University, Chh. Sambhajinagar (2026-27).
 
-Which genes are shared across seven human-associated lineages, and how does pan-genome size vary by lineage?
+## What is this project about?
 
-## What I did
+TB is still the world's leading cause of death from a single infectious agent, and drug-resistant TB is a growing problem. MTBC has several lineages, so a CRISPR guide designed on one reference strain (like H37Rv) may fail on others. This project looks for a target that stays the same across lineages:
 
-- Quality-checked public genome assemblies from NCBI Datasets and removed duplicates.
-- Annotated the assemblies and grouped them by lineage.
-- Used Panaroo to compare gene content and FastTree to build lineage-specific phylogenetic trees.
+1. Build a pan-genome for each lineage and find the core genes.
+2. Pick a conserved, clinically important core gene (**rpoB**, the rifampicin target).
+3. Align it across all genomes to find invariant stretches.
+4. Design SpCas9 guide RNAs in those stretches and screen them for off-targets and cross-lineage matches.
+
+## Dataset
+
+- 1,123 public MTBC genome assemblies downloaded from NCBI, 1,116 passed QC
+- 599 unique assemblies after removing duplicate GenBank/RefSeq records
+- Lineages 1-7 plus *M. bovis* (animal-associated)
+- Lineages 8 and 9 were not included because no genomes were available
+
+| Group | Genome files | Unique assemblies |
+|---|---|---|
+| Lineage 1 | 143 | 87 |
+| Lineage 2 | 250 | 131 |
+| Lineage 3 | 86 | 49 |
+| Lineage 4 | 512 | 266 |
+| Lineage 5 | 16 | 8 |
+| Lineage 6 | 14 | 8 |
+| Lineage 7 | 4 | 2 |
+| *M. bovis* | 91 | 48 |
+| **Total** | **1,116** | **599** |
+
+## Workflow and tools
+
+| Step | Tool | Purpose |
+|---|---|---|
+| 1 | NCBI Datasets | Download genome assemblies |
+| 2 | SeqKit | Genome size and GC content QC |
+| 3 | Prokka | Gene prediction and annotation |
+| 4 | TB-Profiler | Lineage classification |
+| 5 | Panaroo | Pan-genome per lineage |
+| 6 | FastTree, iTOL | Phylogenetic trees and visualization |
+| 7 | Custom Python script | Compare core genes across lineages |
+| 8 | MAFFT | rpoB alignment |
+| 9 | Custom Python script | Find candidate target sites |
+| 10 | Custom Python script, CRISPOR 5.2 | Off-target analysis |
+| 11 | Custom Python script | Exact-match search of guides in all assemblies |
+| 12 | CRISPOR 5.2 | Specificity and efficiency scores |
+
+Pan-genome gene classes (per lineage): **core** (99-100% of genomes), **soft-core** (95-<99%), **shell** (15-<95%), **cloud** (<15%).
+
+## Key results
+
+**Pan-genome**
+- Pan-genome size ranged from 4,043 genes (Lineage 7) to 4,936 genes (Lineage 4).
+- 1,016 named core genes were shared across all seven human-associated lineages, including rpoB and katG. This is a minimum count, since unnamed genes (about 54-60% of core genes) could not be matched across lineages.
+
+**rpoB conservation**
+- 1,012 sequences aligned, from 543 unique assemblies.
+- 3,388 of 3,519 gene positions (96.3%) were identical in all sequences.
+- 38 identical stretches of at least 23 bp were found.
+- Positions 1,250-1,400 were excluded from guide design because this region is linked to rifampicin resistance.
+
+**Guide RNAs**
+- 6 SpCas9 guides were shortlisted (G1, G2, G3, G5, B1, B2).
+- All 6 had exactly one perfect match in H37Rv (NC_000962.3), with no off-target matches with 1 or 2 mismatches.
+- 5 of 6 matched all 599 unique assemblies (G2 matched 598).
+- Leading candidates: **G5, G2, G3**. Backups: **G1, B1**.
+
+## Limitations
+
+- The study is fully computational, with no lab validation.
+- Lineages are unevenly represented (Lineages 5-7 have very few genomes), so their core genes are hard to compare with larger lineages.
+- Duplicate genome records were kept in the pan-genome analysis, and it was not repeated on a non-redundant dataset. This may affect gene frequencies.
+- Off-target sites were checked only against H37Rv.
+- CRISPOR scoring models were built mostly on eukaryotic data, so scores are rough estimates for *M. tuberculosis*.
+- Results describe this dataset only and do not guarantee the same sequence in future isolates.
+
+## Future work
+
+- Add Lineages 8 and 9
+- Get more genomes for underrepresented lineages
+- Repeat the pan-genome analysis with a non-redundant dataset
+- Look at other conserved core genes
+- Experimental validation in authorized labs under proper biosafety guidelines
+
+## Authors
+
+- Manthan Gaikwad
+- Ankita Bhosale
+
+**Guide:** Ms. Arpita Kharat, Research Assistant, IBT, MGM University
+
+## Disclaimer
+
+This work is for research and educational purposes. The findings are preliminary computational results and not proof of therapeutic efficacy.
+
+## Key references
+
+- Tonkin-Hill et al. (2020). Panaroo. *Genome Biology*, 21, 180.
+- Dar et al. (2020). Pangenome analysis of *M. tuberculosis*. *Antibiotics*, 9(11), 819.
+- Gagneux & Small (2007). Global phylogeography of *M. tuberculosis*. *Lancet Infect Dis*, 7(5), 328-337.
+- Ngabonziza et al. (2020). Lineage 8. *Nature Communications*, 11, 2917.
+- Coscolla et al. (2021). Lineage 9. *Microbial Genomics*, 7(2).
+- WHO (2025). Global tuberculosis report 2025.
