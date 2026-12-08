@@ -51,6 +51,102 @@ TB is still the world's leading cause of death from a single infectious agent, a
 
 Pan-genome gene classes (per lineage): **core** (99-100% of genomes), **soft-core** (95-<99%), **shell** (15-<95%), **cloud** (<15%).
 
+## Repository structure
+
+> Adjust this to match your actual folders.
+
+```
+tb-pangenome-analysis/
+├── data/              # accession lists, lineage sorting tables
+├── scripts/           # custom Python scripts
+├── results/
+│   ├── pangenome/     # Panaroo outputs per lineage
+│   ├── trees/         # FastTree Newick files
+│   ├── rpoB/          # alignment and conservation results
+│   └── guides/        # candidate gRNAs, CRISPOR outputs
+├── README.md
+└── LICENSE
+```
+
+## Installation
+
+Most tools can be installed with conda:
+
+```bash
+conda create -n tbpan -c conda-forge -c bioconda \
+  ncbi-datasets-cli seqkit prokka tb-profiler panaroo fasttree mafft python=3.10
+conda activate tbpan
+pip install biopython pandas
+```
+
+CRISPOR 5.2 is used separately: https://github.com/maximilianh/crisporWebsite
+
+## How to run
+
+**1. Download genomes**
+```bash
+datasets download genome accession --inputfile accessions.txt --include genome
+```
+
+**2. Quality control (genome size and GC content)**
+```bash
+seqkit stats -a genomes/*.fna > qc_stats.tsv
+```
+
+**3. Annotation**
+```bash
+prokka --outdir prokka/SAMPLE --prefix SAMPLE genomes/SAMPLE.fna
+```
+
+**4. Lineage classification**
+```bash
+tb-profiler profile --fasta genomes/SAMPLE.fna --prefix SAMPLE
+```
+
+**5. Pan-genome per lineage**
+```bash
+panaroo -i lineage1/*.gff -o panaroo_L1 -t 8
+```
+
+**6. Phylogenetic tree (view in iTOL)**
+```bash
+FastTree -nt -gtr core_gene_alignment.aln > lineage1.nwk
+```
+
+**7. rpoB alignment**
+```bash
+mafft --auto rpoB_all.fasta > rpoB_aligned.fasta
+```
+
+**8. Guide design, off-target and presence check**
+```bash
+python scripts/<your_script>.py
+```
+Then score the guides with CRISPOR 5.2 against H37Rv (NC_000962.3).
+
+## Guide RNA summary
+
+| Guide | Role | Matches in 599 unique assemblies |
+|---|---|---|
+| G5 | Leading | 599 |
+| G2 | Leading | 598 |
+| G3 | Leading | 599 |
+| G1 | Backup | 599 |
+| B1 | Backup | 599 |
+| B2 | Removed from shortlist | |
+
+> Add the actual 20-nt sequences here if you're okay making them public.
+
+## Citation
+
+If you use this work, please cite:
+
+> Gaikwad, M. B., & Bhosale, A. C. (2026). *Computational Pan-Genome Analysis and CRISPR-Cas9 Guide RNA Design for Conserved Drug Target Genes in Mycobacterium tuberculosis*. B.Sc. (Hons) Bioinformatics dissertation, Institute of Biosciences & Technology, MGM University, Chh. Sambhajinagar.
+
+## License
+
+This project is licensed under the MIT License. See the `LICENSE` file.
+
 ## Key results
 
 **Pan-genome**
