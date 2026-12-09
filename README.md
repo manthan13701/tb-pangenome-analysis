@@ -55,7 +55,6 @@ Pan-genome gene classes (per lineage): **core** (99-100% of genomes), **soft-cor
 
 ## Repository structure
 
-> Adjust this to match your actual folders.
 
 ```
 tb-pangenome-analysis/
