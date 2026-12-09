@@ -42,12 +42,14 @@ TB is still the world's leading cause of death from a single infectious agent, a
 | 4 | TB-Profiler | Lineage classification |
 | 5 | Panaroo | Pan-genome per lineage |
 | 6 | FastTree, iTOL | Phylogenetic trees and visualization |
-| 7 | Custom Python script | Compare core genes across lineages |
+| 7 | `01_core_gene_summary.py`, `08_cross_lineage_core_genes.py` | Core genes per lineage; compare across lineages |
 | 8 | MAFFT | rpoB alignment |
-| 9 | Custom Python script | Find candidate target sites |
-| 10 | Custom Python script, CRISPOR 5.2 | Off-target analysis |
-| 11 | Custom Python script | Exact-match search of guides in all assemblies |
+| 9 | `02_conserved_regions.py`, `03_cas9_candidate_scan.py` | Conserved windows; candidate guide sites |
+| 10 | `05_offtarget_check.py` | Off-target analysis on H37Rv |
+| 11 | `04_guide_presence.py` | Exact-match search of guides in all assemblies |
 | 12 | CRISPOR 5.2 | Specificity and efficiency scores |
+| 13 | `06_final_guide_table.py` | Merge presence, off-target and CRISPOR scores into the final guide table |
+| 14 | `07_rpoB_conservation_plot.py` | rpoB conservation figure |
 
 Pan-genome gene classes (per lineage): **core** (99-100% of genomes), **soft-core** (95-<99%), **shell** (15-<95%), **cloud** (<15%).
 
