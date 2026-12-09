@@ -78,7 +78,7 @@ Most tools can be installed with conda:
 conda create -n tbpan -c conda-forge -c bioconda \
   ncbi-datasets-cli seqkit prokka tb-profiler panaroo fasttree mafft python=3.10
 conda activate tbpan
-pip install biopython pandas
+pip install numpy matplotlib
 ```
 
 CRISPOR 5.2 is used separately: https://github.com/maximilianh/crisporWebsite
